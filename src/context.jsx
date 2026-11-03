@@ -1,8 +1,8 @@
 
-import React, {useState, useContext, useEffect} from 'react';
+import React, {useState, useEffect} from 'react';
+import { AppContext } from './useGlobalContext';
 import { useCallback } from 'react';
 const URL = "https://openlibrary.org/search.json?title=";
-const AppContext = React.createContext();
 
 const AppProvider = ({children}) => {
     const [searchTerm, setSearchTerm] = useState("the lost world");
@@ -33,7 +33,7 @@ const AppProvider = ({children}) => {
 
                 setBooks(newBooks);
 
-                if(newBooks.length > 1){
+                if(newBooks.length > 0){
                     setResultTitle("Your Search Result");
                 } else {
                     setResultTitle("No Search Result Found!")
@@ -62,8 +62,4 @@ const AppProvider = ({children}) => {
     )
 }
 
-export const useGlobalContext = () => {
-    return useContext(AppContext);
-}
-
-export {AppContext, AppProvider};
+export {AppProvider};

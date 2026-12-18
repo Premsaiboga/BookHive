@@ -1,69 +1,80 @@
+import React, { useCallback, useEffect, useRef, useState } from "react";
+import {
+  DEFAULT_SEARCH_TERM,
+  buildSearchUrl,
+  normalizeSearchResponse,
+  resultTitleFor,
+} from "./lib/openLibrary";
 
-import React, {useState, useContext, useEffect} from 'react';
-import { useCallback } from 'react';
-const URL = "https://openlibrary.org/search.json?title=";
 const AppContext = React.createContext();
 
-const AppProvider = ({children}) => {
-    const [searchTerm, setSearchTerm] = useState("the lost world");
-    const [books, setBooks] = useState([]);
-    const [loading, setLoading] = useState(true);
-    const [resultTitle, setResultTitle] = useState("");
+const SEARCH_ERROR_MESSAGE =
+  "Could not load books right now. Check your connection and try again.";
 
-    const fetchBooks = useCallback(async() => {
-        setLoading(true);
-        try{
-            const response = await fetch(`${URL}${searchTerm}`);
-            const data = await response.json();
-            const {docs} = data;
+const AppProvider = ({ children }) => {
+  const [searchTerm, setSearchTerm] = useState(DEFAULT_SEARCH_TERM);
+  const [books, setBooks] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+  const [resultTitle, setResultTitle] = useState("");
+  const latestRequest = useRef(0);
 
-            if(docs){
-                const newBooks = docs.slice(0, 20).map((bookSingle) => {
-                    const {key, author_name, cover_i, edition_count, first_publish_year, title} = bookSingle;
+  const fetchBooks = useCallback(async () => {
+    const requestId = latestRequest.current + 1;
+    latestRequest.current = requestId;
 
-                    return {
-                        id: key,
-                        author: author_name,
-                        cover_id: cover_i,
-                        edition_count: edition_count,
-                        first_publish_year: first_publish_year,
-                        title: title
-                    }
-                });
+    setLoading(true);
+    setError("");
 
-                setBooks(newBooks);
+    try {
+      const response = await fetch(buildSearchUrl(searchTerm));
 
-                if(newBooks.length > 1){
-                    setResultTitle("Your Search Result");
-                } else {
-                    setResultTitle("No Search Result Found!")
-                }
-            } else {
-                setBooks([]);
-                setResultTitle("No Search Result Found!");
-            }
-            setLoading(false);
-        } catch(error){
-            console.log(error);
-            setLoading(false);
-        }
-    }, [searchTerm]);
+      if (!response.ok) {
+        throw new Error(`Search request failed with status ${response.status}`);
+      }
 
-    useEffect(() => {
-        fetchBooks();
-    }, [searchTerm, fetchBooks]);
+      const data = await response.json();
 
-    return (
-        <AppContext.Provider value = {{
-            loading, books, setSearchTerm, resultTitle, setResultTitle,
-        }}>
-            {children}
-        </AppContext.Provider>
-    )
-}
+      // A newer search started while this one was in flight: drop the stale result.
+      if (requestId !== latestRequest.current) return;
 
-export const useGlobalContext = () => {
-    return useContext(AppContext);
-}
+      const newBooks = normalizeSearchResponse(data);
+      setBooks(newBooks);
+      setResultTitle(resultTitleFor(newBooks.length));
+    } catch {
+      if (requestId !== latestRequest.current) return;
 
-export {AppContext, AppProvider};
+      setBooks([]);
+      setResultTitle("");
+      setError(SEARCH_ERROR_MESSAGE);
+    } finally {
+      if (requestId === latestRequest.current) {
+        setLoading(false);
+      }
+    }
+  }, [searchTerm]);
+
+  useEffect(() => {
+    fetchBooks();
+  }, [fetchBooks]);
+
+  return (
+    <AppContext.Provider
+      value={{
+        loading,
+        books,
+        error,
+        notice,
+        setNotice,
+        setSearchTerm,
+        resultTitle,
+        setResultTitle,
+      }}
+    >
+      {children}
+    </AppContext.Provider>
+  );
+};
+
+export { AppContext, AppProvider };

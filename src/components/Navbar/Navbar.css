@@ -40,6 +40,8 @@
 }
 .nav-link{
     transition: var(--transition);
+    /* the mobile panel is black, so the links must not use the text-black utility */
+    color: var(--white-color);
 }
 .nav-link:hover{
     color: var(--purple-color);

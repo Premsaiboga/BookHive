@@ -1,0 +1,17 @@
+.not-found{
+    padding: 3rem 0;
+}
+.not-found-text{
+    opacity: 0.8;
+    max-width: 560px;
+    margin-bottom: 1.6rem;
+}
+.not-found-link{
+    display: inline-block;
+    color: var(--purple, #7c3aed);
+    border-bottom: 2px solid currentColor;
+    padding-bottom: 2px;
+}
+.not-found-link:hover{
+    opacity: 0.75;
+}

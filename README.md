@@ -1,16 +1,31 @@
-# React + Vite
+# BookHive
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A small React app for finding books by title. Search results and book details come from the public [Open Library](https://openlibrary.org/developers/api) API, so no API key is needed.
 
-Currently, two official plugins are available:
+## Stack
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+- React 19 with Vite
+- React Router for the `/book` and `/book/:id` routes
+- react-icons for the search and navigation icons
 
-## React Compiler
+## Run it locally
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+```bash
+npm install
+npm run dev      # http://localhost:5173
+```
 
-## Expanding the ESLint configuration
+## Checks
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+```bash
+npm run lint     # eslint
+npm test         # node --test, covers the Open Library helpers in src/lib
+npm run build    # production build into dist/
+```
+
+## Layout
+
+- `src/context.jsx` - fetches search results and holds the search state
+- `src/lib/openLibrary.js` - URL building and response normalising for the Open Library API, with tests next to it in `openLibrary.test.js`
+- `src/components` - search form, result list, book details, navbar, loader
+- `src/pages` - home layout and the about page

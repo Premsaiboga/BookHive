@@ -1,25 +1,17 @@
-import React from 'react';
-import { useGlobalContext } from '../../context';
+import React from "react";
+import { useGlobalContext } from "../../hooks/useGlobalContext";
 import Book from "../BookList/Book";
 import Loading from "../Loader/Loader";
 import coverImg from "../../images/cover_not_found.jpg";
 import "./BookList.css";
 
-// https://covers.openlibrary.org/b/id/240727-S.jpg
-
 const BookList = () => {
-  const { books, loading, resultTitle } = useGlobalContext();
+  const { books, loading, resultTitle, error, notice } = useGlobalContext();
 
-  const booksWithCovers = books.map((singleBook) => {
-    return {
-      ...singleBook,
-      // remove /works/ to get only id
-      id: singleBook.id.replace("/works/", ""),
-      cover_img: singleBook.cover_id
-        ? `https://covers.openlibrary.org/b/id/${singleBook.cover_id}-L.jpg`
-        : coverImg,
-    };
-  });
+  const booksWithCovers = books.map((singleBook) => ({
+    ...singleBook,
+    cover_img: singleBook.cover_img || coverImg,
+  }));
 
   if (loading) return <Loading />;
 
@@ -27,13 +19,13 @@ const BookList = () => {
     <section className="booklist">
       <div className="container">
         <div className="section-title">
-          <h2>{resultTitle}</h2>
+          <h2>{error || resultTitle}</h2>
+          {notice && <p className="booklist-notice">{notice}</p>}
         </div>
 
         <div className="booklist-content grid">
           {booksWithCovers.slice(0, 30).map((item, index) => (
-            // ✅ pass as "book" prop
-            <Book key={index} book={item} />
+            <Book key={item.id || `${item.title}-${index}`} book={item} />
           ))}
         </div>
       </div>
